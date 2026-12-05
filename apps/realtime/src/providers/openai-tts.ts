@@ -20,9 +20,12 @@ export function createOpenAiTts(apiKey = process.env.OPENAI_API_KEY): TtsProvide
         }),
         signal,
       });
-      if (!res.ok) throw new Error(`OpenAI TTS error: ${res.status}`);
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        throw new Error(`OpenAI TTS error: ${res.status} ${detail}`);
+      }
       const buf = Buffer.from(await res.arrayBuffer());
-      const chunkSize = 3200;
+      const chunkSize = 4800; // ~100ms at 24kHz mono pcm16
       for (let i = 0; i < buf.length; i += chunkSize) {
         if (signal?.aborted) return;
         onPcm16(buf.subarray(i, i + chunkSize));

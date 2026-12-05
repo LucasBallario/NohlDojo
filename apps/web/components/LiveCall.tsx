@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { WsServerMessage } from "@nohl-dojo/shared";
 import { realtimeWsUrl } from "@/lib/api";
+import { PcmPlayer } from "@/lib/pcm-player";
 import { CoachPanel } from "./CoachPanel";
 import { Transcript, type TranscriptLine } from "./Transcript";
 
@@ -15,9 +16,11 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
   >([]);
   const [unavailable, setUnavailable] = useState<string | null>(null);
   const [status, setStatus] = useState("connecting");
+  const [providerMode, setProviderMode] = useState<string>("");
   const [seconds, setSeconds] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
   const seq = useRef(0);
+  const playerRef = useRef<PcmPlayer | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -27,10 +30,21 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
   useEffect(() => {
     const ws = new WebSocket(realtimeWsUrl(wsPath));
     wsRef.current = ws;
+    playerRef.current = new PcmPlayer(24000);
+    void playerRef.current.resume();
+
     ws.onopen = () => setStatus("live");
     ws.onclose = () => setStatus("ended");
     ws.onmessage = (ev) => {
-      const msg = JSON.parse(String(ev.data)) as WsServerMessage;
+      const msg = JSON.parse(String(ev.data)) as WsServerMessage & {
+        providerMode?: string;
+      };
+      if (msg.type === "session.ready" && msg.providerMode) {
+        setProviderMode(msg.providerMode);
+      }
+      if (msg.type === "audio.pcm16") {
+        playerRef.current?.enqueueBase64(msg.dataBase64);
+      }
       if (msg.type === "transcript.partial" && msg.speaker === "rep") {
         setLines((prev) => {
           const withoutPartial = prev.filter((l) => !l.partial);
@@ -50,6 +64,9 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
         ]);
       }
       if (msg.type === "coach.unavailable") setUnavailable(msg.reason);
+      if (msg.type === "error") {
+        setStatus(`error: ${msg.stage}`);
+      }
       if (msg.type === "session.ended" && msg.scorecardReady) {
         router.push(`/scorecard/${sessionId}`);
       }
@@ -93,6 +110,7 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
       processor?.disconnect();
       ctx?.close();
       stream?.getTracks().forEach((t) => t.stop());
+      void playerRef.current?.close();
       ws.close();
     };
   }, [router, sessionId, wsPath]);
@@ -107,7 +125,9 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
         <div>
           <h1 style={{ margin: 0, fontSize: 32, letterSpacing: "-0.04em" }}>Live practice</h1>
           <p style={{ margin: "6px 0 0", color: "var(--color-secondary)" }}>
-            {status} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+            {status}
+            {providerMode ? ` · ${providerMode}` : ""} · {Math.floor(seconds / 60)}:
+            {String(seconds % 60).padStart(2, "0")}
           </p>
         </div>
         <button

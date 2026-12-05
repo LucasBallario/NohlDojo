@@ -1,3 +1,5 @@
+import { config as loadDotenv } from "dotenv";
+import { resolve } from "node:path";
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 import { loadEnv } from "./env";
@@ -7,6 +9,9 @@ import { listHistory } from "./http/history";
 import { managerSummary } from "./http/manager";
 import { attachSessionSocket, getScorecard } from "./ws/session-socket";
 import type { CreateSessionRequest } from "@nohl-dojo/shared";
+
+loadDotenv({ path: resolve(process.cwd(), "../../.env") });
+loadDotenv({ path: resolve(process.cwd(), ".env") });
 
 const env = loadEnv();
 const gate = new DemoGate({ maxSessionsPerDay: env.maxSessionsPerDay });
@@ -94,7 +99,14 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "GET" && url.pathname === "/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: true }));
+      res.end(
+        JSON.stringify({
+          ok: true,
+          providerMode: env.mockProviders ? "mock" : "live",
+          hasOpenAi: Boolean(process.env.OPENAI_API_KEY),
+          hasDeepgram: Boolean(process.env.DEEPGRAM_API_KEY),
+        }),
+      );
       return;
     }
 
@@ -118,5 +130,7 @@ wss.on("connection", (socket, req) => {
 });
 
 server.listen(env.port, () => {
-  console.log(`Nohl Dojo realtime listening on :${env.port}`);
+  console.log(
+    `Nohl Dojo realtime listening on :${env.port} (providers=${env.mockProviders ? "mock" : "live"})`,
+  );
 });

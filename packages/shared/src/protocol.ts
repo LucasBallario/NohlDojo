@@ -7,7 +7,7 @@ export type WsClientMessage =
   | { type: "control.ping"; t: number };
 
 export type WsServerMessage =
-  | { type: "session.ready"; sessionId: string; traceId: string }
+  | { type: "session.ready"; sessionId: string; traceId: string; providerMode?: "mock" | "live" }
   | { type: "transcript.partial"; speaker: "rep" | "prospect"; text: string }
   | {
       type: "transcript.final";

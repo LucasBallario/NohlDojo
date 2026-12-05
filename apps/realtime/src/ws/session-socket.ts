@@ -1,7 +1,7 @@
 import type { WebSocket } from "ws";
 import type { WsClientMessage } from "@nohl-dojo/shared";
 import { createSessionBuses } from "../bus";
-import { createMockProviders } from "../providers/mocks";
+import { createProviders } from "../providers/create-providers";
 import { ScorecardService } from "../scorecard/scorecard-service";
 import { SessionOrchestrator } from "../session/orchestrator";
 import type { SessionStore } from "../http/sessions";
@@ -25,7 +25,7 @@ export function attachSessionSocket(input: {
   }
 
   const buses = createSessionBuses();
-  const providers = createMockProviders();
+  const providers = createProviders();
   const orch = new SessionOrchestrator({
     session: entry.session,
     buses,
@@ -44,23 +44,40 @@ export function attachSessionSocket(input: {
     type: "session.ready",
     sessionId: entry.session.sessionId,
     traceId: entry.session.traceId,
+    providerMode: providers.mode,
   });
 
   buses.uiBus.on("message", (m) => send(m));
 
+  let handlingFinal = false;
   const stt = providers.stt.startStream({
     onPartial: (text) => send({ type: "transcript.partial", speaker: "rep", text }),
     onFinal: (final) => {
-      void orch.handleRepFinal({ text: final.text, atMs: final.endedAtMs }).then(() => {
-        send({
-          type: "transcript.final",
-          turnId: entry.session.getTurns().filter((t) => t.speaker === "rep").at(-1)?.id,
-          speaker: "rep",
-          text: final.text,
-          startedAtMs: final.startedAtMs,
-          endedAtMs: final.endedAtMs,
+      if (!final.text.trim() || handlingFinal) return;
+      handlingFinal = true;
+      void orch
+        .handleRepFinal({ text: final.text, atMs: final.endedAtMs })
+        .then(() => {
+          const lastRep = entry.session.getTurns().filter((t) => t.speaker === "rep").at(-1);
+          send({
+            type: "transcript.final",
+            turnId: lastRep?.id ?? "rep",
+            speaker: "rep",
+            text: final.text,
+            startedAtMs: final.startedAtMs,
+            endedAtMs: final.endedAtMs,
+          });
+        })
+        .catch((err) => {
+          send({
+            type: "error",
+            stage: "orchestrator",
+            message: err instanceof Error ? err.message : "orchestrator_error",
+          });
+        })
+        .finally(() => {
+          handlingFinal = false;
         });
-      });
     },
     onError: (err) => send({ type: "error", stage: "stt", message: err.message }),
   });
@@ -74,7 +91,8 @@ export function attachSessionSocket(input: {
     }
     if (msg.type === "audio.pcm16") {
       stt.sendPcm16(Buffer.from(msg.dataBase64, "base64"));
-      void stt.flushForTest?.();
+      // Only mock STT needs explicit flush; Deepgram endpoints on silence.
+      if (providers.mode === "mock") void stt.flushForTest?.();
     } else if (msg.type === "control.barge_in") {
       orch.bargeIn();
     } else if (msg.type === "control.ping") {
