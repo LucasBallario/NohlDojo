@@ -48,14 +48,26 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
       if (msg.type === "transcript.partial" && msg.speaker === "rep") {
         setLines((prev) => {
           const withoutPartial = prev.filter((l) => !l.partial);
-          return [...withoutPartial, { id: "partial", speaker: "rep", text: msg.text, partial: true }];
+          return [
+            ...withoutPartial,
+            { id: "partial-rep", speaker: "rep", text: msg.text, partial: true },
+          ];
         });
       }
       if (msg.type === "transcript.final") {
-        setLines((prev) => [
-          ...prev.filter((l) => !l.partial),
-          { id: msg.turnId, speaker: msg.speaker, text: msg.text },
-        ]);
+        const replaces =
+          "replacesTurnId" in msg && typeof (msg as { replacesTurnId?: string }).replacesTurnId === "string"
+            ? (msg as { replacesTurnId: string }).replacesTurnId
+            : null;
+        setLines((prev) => {
+          const cleaned = prev.filter(
+            (l) => !l.partial && l.id !== msg.turnId && l.id !== replaces,
+          );
+          return [
+            ...cleaned,
+            { id: msg.turnId, speaker: msg.speaker, text: msg.text },
+          ];
+        });
       }
       if (msg.type === "coach.suggestion") {
         setSuggestions((prev) => [

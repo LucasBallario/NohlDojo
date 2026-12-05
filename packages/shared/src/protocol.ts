@@ -16,6 +16,7 @@ export type WsServerMessage =
       text: string;
       startedAtMs: number;
       endedAtMs: number;
+      replacesTurnId?: string;
     }
   | { type: "audio.pcm16"; dataBase64: string; seq: number }
   | {

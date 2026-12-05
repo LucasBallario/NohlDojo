@@ -55,18 +55,32 @@ export function attachSessionSocket(input: {
     onFinal: (final) => {
       if (!final.text.trim() || handlingFinal) return;
       handlingFinal = true;
+      // Show the rep line immediately so the UI stays chronological
+      // (prospect reply is emitted later by the orchestrator).
+      const pendingRepId = `rep-${final.endedAtMs}`;
+      send({
+        type: "transcript.final",
+        turnId: pendingRepId,
+        speaker: "rep",
+        text: final.text,
+        startedAtMs: final.startedAtMs,
+        endedAtMs: final.endedAtMs,
+      });
       void orch
         .handleRepFinal({ text: final.text, atMs: final.endedAtMs })
         .then(() => {
           const lastRep = entry.session.getTurns().filter((t) => t.speaker === "rep").at(-1);
-          send({
-            type: "transcript.final",
-            turnId: lastRep?.id ?? "rep",
-            speaker: "rep",
-            text: final.text,
-            startedAtMs: final.startedAtMs,
-            endedAtMs: final.endedAtMs,
-          });
+          if (lastRep && lastRep.id !== pendingRepId) {
+            send({
+              type: "transcript.final",
+              turnId: lastRep.id,
+              speaker: "rep",
+              text: lastRep.text,
+              startedAtMs: lastRep.startedAtMs,
+              endedAtMs: lastRep.endedAtMs,
+              replacesTurnId: pendingRepId,
+            });
+          }
         })
         .catch((err) => {
           send({

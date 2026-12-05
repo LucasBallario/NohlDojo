@@ -18,17 +18,52 @@ export function Transcript({ lines }: { lines: TranscriptLine[] }) {
         minHeight: 280,
         maxHeight: 420,
         overflow: "auto",
+        display: "flex",
+        flexDirection: "column",
+        gap: 10,
       }}
     >
-      {lines.length === 0 && <p style={{ color: "var(--color-secondary)" }}>Transcript will appear here.</p>}
-      {lines.map((l) => (
-        <p key={l.id} style={{ opacity: l.partial ? 0.6 : 1, margin: "0 0 10px" }}>
-          <strong style={{ color: l.speaker === "rep" ? "var(--color-primary)" : "var(--color-secondary)" }}>
-            {l.speaker === "rep" ? "You" : "Prospect"}:
-          </strong>{" "}
-          {l.text}
-        </p>
-      ))}
+      {lines.length === 0 && (
+        <p style={{ color: "var(--color-secondary)", margin: 0 }}>Transcript will appear here.</p>
+      )}
+      {lines.map((l) => {
+        const isRep = l.speaker === "rep";
+        return (
+          <div
+            key={l.id}
+            style={{
+              alignSelf: isRep ? "flex-end" : "flex-start",
+              maxWidth: "85%",
+              opacity: l.partial ? 0.65 : 1,
+            }}
+          >
+            <div
+              style={{
+                fontSize: 11,
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                color: isRep ? "var(--color-primary)" : "var(--color-secondary)",
+                marginBottom: 4,
+                textAlign: isRep ? "right" : "left",
+                fontFamily: "Inter, system-ui, sans-serif",
+              }}
+            >
+              {isRep ? "You" : "Prospect"}
+            </div>
+            <div
+              style={{
+                background: isRep ? "#14301f" : "#0a120e",
+                border: `1px solid ${isRep ? "var(--border-strong)" : "var(--border-subtle)"}`,
+                borderRadius: 14,
+                padding: "10px 14px",
+                lineHeight: 1.45,
+              }}
+            >
+              {l.text}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
