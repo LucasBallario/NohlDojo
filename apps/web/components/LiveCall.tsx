@@ -20,6 +20,7 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
   const [seconds, setSeconds] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
   const seq = useRef(0);
+  const lineSeq = useRef(0);
   const playerRef = useRef<PcmPlayer | null>(null);
 
   useEffect(() => {
@@ -50,23 +51,30 @@ export function LiveCall({ sessionId, wsPath }: { sessionId: string; wsPath: str
           const withoutPartial = prev.filter((l) => !l.partial);
           return [
             ...withoutPartial,
-            { id: "partial-rep", speaker: "rep", text: msg.text, partial: true },
+            {
+              id: "partial-rep",
+              speaker: "rep",
+              text: msg.text,
+              partial: true,
+              seq: Number.MAX_SAFE_INTEGER,
+            },
           ];
         });
       }
       if (msg.type === "transcript.final") {
-        const replaces =
-          "replacesTurnId" in msg && typeof (msg as { replacesTurnId?: string }).replacesTurnId === "string"
-            ? (msg as { replacesTurnId: string }).replacesTurnId
-            : null;
+        const seqNum = ++lineSeq.current;
         setLines((prev) => {
-          const cleaned = prev.filter(
-            (l) => !l.partial && l.id !== msg.turnId && l.id !== replaces,
-          );
+          // Append-only: never reshuffle existing lines (keeps chronological order).
+          if (prev.some((l) => l.id === msg.turnId && !l.partial)) return prev;
           return [
-            ...cleaned,
-            { id: msg.turnId, speaker: msg.speaker, text: msg.text },
-          ];
+            ...prev.filter((l) => !l.partial),
+            {
+              id: msg.turnId,
+              speaker: msg.speaker,
+              text: msg.text,
+              seq: seqNum,
+            },
+          ].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
         });
       }
       if (msg.type === "coach.suggestion") {

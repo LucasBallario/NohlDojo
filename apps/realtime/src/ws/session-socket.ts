@@ -49,49 +49,42 @@ export function attachSessionSocket(input: {
 
   buses.uiBus.on("message", (m) => send(m));
 
-  let handlingFinal = false;
-  const stt = providers.stt.startStream({
-    onPartial: (text) => send({ type: "transcript.partial", speaker: "rep", text }),
-    onFinal: (final) => {
-      if (!final.text.trim() || handlingFinal) return;
-      handlingFinal = true;
-      // Show the rep line immediately so the UI stays chronological
-      // (prospect reply is emitted later by the orchestrator).
-      const pendingRepId = `rep-${final.endedAtMs}`;
+  const finalQueue: Array<{ text: string; startedAtMs: number; endedAtMs: number }> = [];
+  let draining = false;
+
+  async function drainFinals() {
+    if (draining) return;
+    draining = true;
+    while (finalQueue.length > 0) {
+      const final = finalQueue.shift()!;
+      // Paint rep line first and never move it later — prospect reply appends after.
       send({
         type: "transcript.final",
-        turnId: pendingRepId,
+        turnId: `rep-${final.endedAtMs}-${Math.random().toString(36).slice(2, 8)}`,
         speaker: "rep",
         text: final.text,
         startedAtMs: final.startedAtMs,
         endedAtMs: final.endedAtMs,
       });
-      void orch
-        .handleRepFinal({ text: final.text, atMs: final.endedAtMs })
-        .then(() => {
-          const lastRep = entry.session.getTurns().filter((t) => t.speaker === "rep").at(-1);
-          if (lastRep && lastRep.id !== pendingRepId) {
-            send({
-              type: "transcript.final",
-              turnId: lastRep.id,
-              speaker: "rep",
-              text: lastRep.text,
-              startedAtMs: lastRep.startedAtMs,
-              endedAtMs: lastRep.endedAtMs,
-              replacesTurnId: pendingRepId,
-            });
-          }
-        })
-        .catch((err) => {
-          send({
-            type: "error",
-            stage: "orchestrator",
-            message: err instanceof Error ? err.message : "orchestrator_error",
-          });
-        })
-        .finally(() => {
-          handlingFinal = false;
+      try {
+        await orch.handleRepFinal({ text: final.text, atMs: final.endedAtMs });
+      } catch (err) {
+        send({
+          type: "error",
+          stage: "orchestrator",
+          message: err instanceof Error ? err.message : "orchestrator_error",
         });
+      }
+    }
+    draining = false;
+  }
+
+  const stt = providers.stt.startStream({
+    onPartial: (text) => send({ type: "transcript.partial", speaker: "rep", text }),
+    onFinal: (final) => {
+      if (!final.text.trim()) return;
+      finalQueue.push(final);
+      void drainFinals();
     },
     onError: (err) => send({ type: "error", stage: "stt", message: err.message }),
   });

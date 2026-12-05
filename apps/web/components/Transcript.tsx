@@ -5,6 +5,7 @@ export type TranscriptLine = {
   speaker: "rep" | "prospect";
   text: string;
   partial?: boolean;
+  seq?: number;
 };
 
 export function Transcript({ lines }: { lines: TranscriptLine[] }) {
