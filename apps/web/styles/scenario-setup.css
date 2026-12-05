@@ -1,18 +1,30 @@
 .ps-hero {
   box-sizing: border-box;
-  max-height: calc(100vh - 120px);
-  overflow: auto;
-  padding: 16px 24px 20px;
-  max-width: 560px;
+  height: 100%;
+  max-width: 920px;
   display: grid;
+  grid-template-rows: auto auto 1fr auto;
   gap: 10px;
   align-content: start;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ps-hero .ps-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ps-hero .ps-top-copy {
+  min-width: 0;
 }
 
 .ps-hero .ps-kicker {
-  margin: 0;
+  margin: 0 0 4px;
   font-family: Inter, system-ui, sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--color-tertiary);
@@ -20,7 +32,7 @@
 
 .ps-hero h1 {
   margin: 0;
-  font-size: 29px;
+  font-size: clamp(22px, 3.2vw, 28px);
   letter-spacing: -0.04em;
   font-weight: 500;
   line-height: 1.1;
@@ -29,16 +41,17 @@
 }
 
 .ps-hero .ps-lede {
-  margin: 0 0 4px;
+  margin: 4px 0 0;
   color: var(--color-secondary);
   font-size: 13px;
-  line-height: 1.4;
-  max-width: 48ch;
+  line-height: 1.35;
+  max-width: 46ch;
 }
 
-.ps-hero .ps-stack {
+.ps-hero .ps-fields {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .ps-hero label.ps-field {
@@ -59,14 +72,14 @@
   appearance: none;
   display: block;
   width: 100%;
-  min-height: 42px;
+  min-height: 38px;
   background-color: var(--color-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   color: var(--color-on-surface);
-  padding: 8px 44px 8px 14px;
+  padding: 7px 40px 7px 12px;
   font-family: Manrope, system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.3;
@@ -89,12 +102,12 @@
 
 .ps-hero .ps-select-chevron {
   position: absolute;
-  right: 10px;
+  right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--color-neutral) 70%, transparent);
@@ -104,9 +117,17 @@
 }
 
 .ps-hero .ps-select-chevron svg {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   display: block;
+}
+
+.ps-hero .ps-mid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 12px;
+  min-height: 0;
+  align-items: stretch;
 }
 
 .ps-hero .ps-obj {
@@ -114,12 +135,15 @@
   border-radius: var(--radius-md);
   padding: 10px 12px;
   display: grid;
-  gap: 6px;
+  gap: 4px;
+  align-content: start;
+  min-height: 0;
 }
 
 .ps-hero .ps-obj-head {
   display: grid;
   gap: 2px;
+  margin-bottom: 2px;
 }
 
 .ps-hero .ps-obj-head strong {
@@ -131,16 +155,15 @@
 
 .ps-hero .ps-help {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 11px;
+  line-height: 1.35;
   color: color-mix(in srgb, var(--color-secondary) 82%, var(--color-neutral));
-  max-width: 48ch;
 }
 
 .ps-hero .ps-check {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--color-on-surface);
   font-size: 13px;
   cursor: pointer;
@@ -151,11 +174,11 @@
   appearance: none;
   -webkit-appearance: none;
   flex-shrink: 0;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   margin: 0;
   border: 1px solid var(--border-strong);
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--color-neutral);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   cursor: pointer;
@@ -179,15 +202,15 @@
   border-color: color-mix(in srgb, var(--color-tertiary) 70%, #7dffb0);
   background-color: var(--color-tertiary);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.4 11.1L12.5 4.8' stroke='%23f2f6f0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-size: 10px 10px;
+  background-size: 9px 9px;
   background-position: center;
   background-repeat: no-repeat;
   box-shadow: none;
 }
 
 .ps-hero .ps-obj .ps-check {
-  padding: 4px 6px;
-  margin: 0 -6px;
+  padding: 3px 4px;
+  margin: 0 -4px;
   border-radius: 6px;
   transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -196,10 +219,14 @@
   background: color-mix(in srgb, var(--color-surface) 55%, transparent);
 }
 
-.ps-hero .ps-cta-wrap {
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-subtle);
+.ps-hero .ps-side {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: grid;
+  gap: 10px;
+  align-content: space-between;
+  background: var(--color-surface);
 }
 
 .ps-hero .ps-cta {
@@ -207,14 +234,16 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 48px;
+  height: 44px;
   background: var(--color-primary);
   color: var(--color-neutral);
   border: 0;
   border-radius: var(--radius-md);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ps-hero .ps-cta:disabled {
@@ -222,16 +251,38 @@
   cursor: not-allowed;
 }
 
+.ps-hero .ps-cta-top {
+  width: auto;
+  min-width: 180px;
+  padding: 0 18px;
+}
+
 .ps-hero .ps-meta {
-  margin-top: 6px;
-  font-size: 12px;
+  margin: 0;
+  font-size: 11px;
   color: var(--color-secondary);
 }
 
 .ps-hero .ps-error {
   color: var(--color-error);
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .ps-hero .ps-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ps-hero .ps-cta-top {
+    width: 100%;
+  }
+
+  .ps-hero .ps-fields,
+  .ps-hero .ps-mid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,15 +10,23 @@ const nav = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div
+      style={{
+        height: "100dvh",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      }}
+    >
       <DemoBanner />
       <header
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "18px 24px",
+          padding: "10px 20px",
           borderBottom: "1px solid var(--border-subtle)",
+          flexShrink: 0,
         }}
       >
         <Link
@@ -26,7 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 12,
+            gap: 10,
             textDecoration: "none",
             color: "inherit",
           }}
@@ -36,20 +44,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             alt="Nohl"
             width={132}
             height={40}
-            style={{ display: "block", height: 28, width: "auto" }}
+            style={{ display: "block", height: 22, width: "auto" }}
           />
           <span
             style={{
               fontWeight: 600,
               letterSpacing: "-0.04em",
-              fontSize: 18,
+              fontSize: 15,
               color: "var(--color-secondary)",
             }}
           >
             Sales Training
           </span>
         </Link>
-        <nav style={{ display: "flex", gap: 18, fontFamily: "Inter, system-ui, sans-serif", fontSize: 14 }}>
+        <nav style={{ display: "flex", gap: 14, fontFamily: "Inter, system-ui, sans-serif", fontSize: 13 }}>
           {nav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
@@ -57,15 +65,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       </header>
-      <main style={{ flex: 1 }}>{children}</main>
+      <main style={{ flex: 1, minHeight: 0, overflow: "auto" }}>{children}</main>
       <footer
         style={{
-          padding: "14px 24px 20px",
+          padding: "8px 20px 10px",
           borderTop: "1px solid var(--border-subtle)",
           color: "color-mix(in srgb, var(--color-secondary) 70%, transparent)",
-          fontSize: 12,
+          fontSize: 11,
           fontFamily: "Inter, system-ui, sans-serif",
-          lineHeight: 1.45,
+          lineHeight: 1.4,
+          flexShrink: 0,
         }}
       >
         Unofficial demo built for a job application. Not an official Nohl product.

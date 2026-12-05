@@ -81,13 +81,27 @@ export function ScenarioSetup() {
     }
   }
 
+  const startDisabled = !micOk || loading || objectionIds.length === 0;
+
   return (
     <section className="ps-hero" aria-label="Practice call setup">
-      <p className="ps-kicker">Sales practice</p>
-      <h1>Practice a call</h1>
-      <p className="ps-lede">Talk to an AI prospect. Set who they are and what they push back on.</p>
+      <div className="ps-top">
+        <div className="ps-top-copy">
+          <p className="ps-kicker">Sales practice</p>
+          <h1>Practice a call</h1>
+          <p className="ps-lede">Talk to an AI prospect. Set who they are and what they push back on.</p>
+        </div>
+        <button
+          type="button"
+          className="ps-cta ps-cta-top"
+          disabled={startDisabled}
+          onClick={onStart}
+        >
+          {loading ? "Starting…" : "Start practice call"}
+        </button>
+      </div>
 
-      <div className="ps-stack">
+      <div className="ps-fields">
         <label className="ps-field">
           What you’re selling
           <span className="ps-select-wrap">
@@ -141,7 +155,9 @@ export function ScenarioSetup() {
             <SelectChevron />
           </span>
         </label>
+      </div>
 
+      <div className="ps-mid">
         <div className="ps-obj">
           <div className="ps-obj-head">
             <strong>Pushbacks to practice</strong>
@@ -163,31 +179,21 @@ export function ScenarioSetup() {
           ))}
         </div>
 
-        <label className="ps-check">
-          <input
-            type="checkbox"
-            checked={coachEnabled}
-            onChange={(e) => setCoachEnabled(e.target.checked)}
-          />
-          Show coach tips (only you see them)
-        </label>
-
-        {!micOk && (
-          <p className="ps-error">Allow microphone access, then reload this page to start a call.</p>
-        )}
-        {error && <p className="ps-error">{error}</p>}
-      </div>
-
-      <div className="ps-cta-wrap">
-        <button
-          type="button"
-          className="ps-cta"
-          disabled={!micOk || loading || objectionIds.length === 0}
-          onClick={onStart}
-        >
-          {loading ? "Starting…" : "Start practice call"}
-        </button>
-        <p className="ps-meta">Needs your mic · open demo</p>
+        <div className="ps-side">
+          <label className="ps-check">
+            <input
+              type="checkbox"
+              checked={coachEnabled}
+              onChange={(e) => setCoachEnabled(e.target.checked)}
+            />
+            Show coach tips (only you see them)
+          </label>
+          {!micOk && (
+            <p className="ps-error">Allow mic access, then reload.</p>
+          )}
+          {error && <p className="ps-error">{error}</p>}
+          <p className="ps-meta">Needs your mic · open demo</p>
+        </div>
       </div>
     </section>
   );
