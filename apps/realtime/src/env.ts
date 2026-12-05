@@ -5,7 +5,7 @@ export function loadEnv() {
   const forceLive = process.env.MOCK_PROVIDERS === "0";
 
   return {
-    port: Number(process.env.REALTIME_PORT ?? 8080),
+    port: Number(process.env.PORT ?? process.env.REALTIME_PORT ?? 8080),
     databaseUrl: process.env.DATABASE_URL ?? "",
     maxSessionsPerDay: Number(process.env.DEMO_MAX_SESSIONS_PER_DAY ?? 20),
     maxCallSeconds: Number(process.env.DEMO_MAX_CALL_SECONDS ?? 480),
