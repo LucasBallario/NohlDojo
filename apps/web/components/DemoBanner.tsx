@@ -4,9 +4,9 @@ export function DemoBanner() {
       style={{
         background: "var(--color-surface)",
         borderBottom: "1px solid var(--border-subtle)",
-        padding: "6px 20px",
+        padding: "8px 24px",
         color: "var(--color-secondary)",
-        fontSize: 12,
+        fontSize: 13,
         flexShrink: 0,
       }}
     >

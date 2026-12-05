@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "10px 20px",
+          padding: "12px 24px",
           borderBottom: "1px solid var(--border-subtle)",
           flexShrink: 0,
         }}
