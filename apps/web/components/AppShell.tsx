@@ -10,7 +10,7 @@ const nav = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <DemoBanner />
       <header
         style={{
@@ -57,7 +57,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       </header>
-      <main>{children}</main>
+      <main style={{ flex: 1 }}>{children}</main>
+      <footer
+        style={{
+          padding: "14px 24px 20px",
+          borderTop: "1px solid var(--border-subtle)",
+          color: "color-mix(in srgb, var(--color-secondary) 70%, transparent)",
+          fontSize: 12,
+          fontFamily: "Inter, system-ui, sans-serif",
+          lineHeight: 1.45,
+        }}
+      >
+        Unofficial demo built for a job application. Not an official Nohl product.
+      </footer>
     </div>
   );
 }
