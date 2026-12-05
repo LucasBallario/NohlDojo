@@ -1,6 +1,6 @@
 import type { CreateSessionRequest, CreateSessionResponse, Scorecard } from "@nohl-dojo/shared";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const API = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
 
 export async function createSession(body: CreateSessionRequest): Promise<CreateSessionResponse> {
   const res = await fetch(`${API}/sessions`, {
@@ -32,6 +32,6 @@ export async function fetchManagerSummary() {
 }
 
 export function realtimeWsUrl(wsPath: string): string {
-  const base = process.env.NEXT_PUBLIC_REALTIME_URL ?? "ws://localhost:8080";
+  const base = (process.env.NEXT_PUBLIC_REALTIME_URL ?? "ws://localhost:8080").replace(/\/$/, "");
   return `${base}${wsPath}`;
 }

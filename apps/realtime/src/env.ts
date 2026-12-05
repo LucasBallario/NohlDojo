@@ -10,6 +10,7 @@ export function loadEnv() {
     maxSessionsPerDay: Number(process.env.DEMO_MAX_SESSIONS_PER_DAY ?? 20),
     maxCallSeconds: Number(process.env.DEMO_MAX_CALL_SECONDS ?? 480),
     mockProviders: forceMock || (!forceLive && !(hasOpenAi && hasDeepgram)),
-    webOrigin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
+    webOrigin: (process.env.WEB_ORIGIN ?? "http://localhost:3000").replace(/\/$/, ""),
   };
 }
+

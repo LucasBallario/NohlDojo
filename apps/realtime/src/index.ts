@@ -17,8 +17,29 @@ const env = loadEnv();
 const gate = new DemoGate({ maxSessionsPerDay: env.maxSessionsPerDay });
 const store = createSessionStore();
 
-function cors(res: import("node:http").ServerResponse) {
-  res.setHeader("Access-Control-Allow-Origin", env.webOrigin);
+function isAllowedOrigin(origin: string | undefined): origin is string {
+  if (!origin) return false;
+  if (origin === env.webOrigin) return true;
+  // Allow this project's Vercel production + preview hosts
+  try {
+    const host = new URL(origin).hostname;
+    return (
+      host === "nohl-sales-practice.vercel.app" ||
+      (host.startsWith("nohl-sales-practice-") && host.endsWith(".vercel.app"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function cors(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) {
+  const origin = req.headers.origin;
+  if (isAllowedOrigin(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  } else {
+    res.setHeader("Access-Control-Allow-Origin", env.webOrigin);
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
@@ -30,7 +51,7 @@ async function readJson<T>(req: import("node:http").IncomingMessage): Promise<T>
 }
 
 const server = createServer(async (req, res) => {
-  cors(res);
+  cors(req, res);
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     res.end();
