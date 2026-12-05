@@ -1,0 +1,16 @@
+:root {
+  --color-primary: #ffffff;
+  --color-secondary: #c9dcc7;
+  --color-tertiary: #005f21;
+  --color-neutral: #080a08;
+  --color-surface: #0c1611;
+  --color-on-surface: #f2f6f0;
+  --color-error: #b34a4a;
+  --border-subtle: #ffffff1f;
+  --border-strong: #ffffff47;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --space-sm: 10px;
+  --space-md: 18px;
+  --space-lg: 26px;
+}

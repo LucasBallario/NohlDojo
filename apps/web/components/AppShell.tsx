@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { DemoBanner } from "./DemoBanner";
+
+const nav = [
+  { href: "/practice", label: "Practice" },
+  { href: "/history", label: "History" },
+  { href: "/manager", label: "Manager" },
+  { href: "/evals", label: "Evals" },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div>
+      <DemoBanner />
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "18px 24px",
+          borderBottom: "1px solid var(--border-subtle)",
+        }}
+      >
+        <Link href="/practice" style={{ fontWeight: 600, letterSpacing: "-0.04em", fontSize: 22 }}>
+          Nohl Dojo
+        </Link>
+        <nav style={{ display: "flex", gap: 18, fontFamily: "Inter, system-ui, sans-serif", fontSize: 14 }}>
+          {nav.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      <main>{children}</main>
+    </div>
+  );
+}
