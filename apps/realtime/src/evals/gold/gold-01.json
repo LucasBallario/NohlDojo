@@ -1,0 +1,9 @@
+{
+  "id": "gold-01",
+  "turns": [
+    { "speaker": "rep", "text": "Hi Dana, thanks for taking my call about term life." },
+    { "speaker": "prospect", "text": "I don't have the money for this right now." }
+  ],
+  "expectedObjection": "no_money",
+  "handLabel": { "goodSuggestionMustInclude": ["budget", "value"] }
+}
