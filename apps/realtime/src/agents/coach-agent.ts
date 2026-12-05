@@ -18,19 +18,26 @@ export class CoachAgent {
 
   private systemPrompt(): string {
     if (this.opts.systemPrompt) return this.opts.systemPrompt;
-    return `You are a silent live sales coach (${this.opts.promptVersion}) for life insurance calls.
-Product: ${this.opts.scenario.product}. Known objections: ${this.opts.scenario.objections
-      .map((o) => o.label)
-      .join(", ")}.
-When the latest prospect turn is an objection, reply JSON only:
-{"objectionLabel":"...","suggestion":"..."}
-Otherwise {"skip":true}. Never speak to the prospect.`;
+    return `You are a silent live sales coach (${this.opts.promptVersion}) for life insurance phone calls.
+Product focus: ${this.opts.scenario.product}.
+Configured objections: ${this.opts.scenario.objections.map((o) => o.label).join(", ")}.
+
+After each prospect turn, help the rep. Prefer coaching over skipping.
+Treat as coachable: cost concerns, spouse deferral, already insured, being busy/no time, skepticism, "make it quick", confusion, brush-offs.
+Only skip for pure greetings like "hello" / "who's this?" with no resistance yet.
+
+Reply JSON only, no markdown:
+{"objectionLabel":"short label","suggestion":"one concrete sentence the rep should say next"}
+or {"skip":true}
+
+Never address the prospect. Coach only the rep.`;
   }
 
   async suggest(input: {
     turns: Array<Pick<TranscriptTurn, "id" | "speaker" | "text">>;
     prospectTurnId: string;
   }): Promise<CoachSuggestion | null> {
+    const prospect = input.turns.find((t) => t.id === input.prospectTurnId);
     const transcript = input.turns
       .map((t) => `${t.speaker.toUpperCase()}: ${t.text}`)
       .join("\n");
@@ -39,12 +46,13 @@ Otherwise {"skip":true}. Never speak to the prospect.`;
       messages: [
         {
           role: "user",
-          content: `Transcript:\n${transcript}\n\nProspect turn id: ${input.prospectTurnId}`,
+          content: `Transcript:\n${transcript}\n\nLatest prospect line: "${prospect?.text ?? ""}"\nReturn JSON now.`,
         },
       ],
     });
     try {
-      const parsed = JSON.parse(raw) as {
+      const cleaned = raw.replace(/```json\n?|```/g, "").trim();
+      const parsed = JSON.parse(cleaned) as {
         skip?: boolean;
         objectionLabel?: string;
         suggestion?: string;

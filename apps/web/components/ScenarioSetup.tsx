@@ -23,8 +23,8 @@ const fieldStyle: React.CSSProperties = {
 export function ScenarioSetup() {
   const router = useRouter();
   const [product, setProduct] = useState<Product>("term_life");
-  const [personality, setPersonality] = useState<Personality>("skeptical");
-  const [difficulty, setDifficulty] = useState<Difficulty>("hard");
+  const [personality, setPersonality] = useState<Personality>("friendly_unsure");
+  const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [objectionIds, setObjectionIds] = useState<string[]>(["no_money", "talk_to_spouse"]);
   const [coachEnabled, setCoachEnabled] = useState(true);
   const [micOk, setMicOk] = useState(false);
