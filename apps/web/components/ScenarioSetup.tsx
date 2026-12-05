@@ -10,15 +10,33 @@ import {
 } from "@nohl-dojo/shared";
 import { createSession } from "@/lib/api";
 import { getDemoClientId } from "@/lib/demo-client-id";
+import "@/styles/scenario-setup.css";
 
-const fieldStyle: React.CSSProperties = {
-  background: "var(--color-surface)",
-  border: "1px solid var(--border-subtle)",
-  borderRadius: "var(--radius-md)",
-  color: "var(--color-on-surface)",
-  padding: "14px 16px",
-  width: "100%",
+const PRODUCT_LABELS: Record<Product, string> = {
+  term_life: "Term life",
+  final_expense: "Final expense",
 };
+
+const PERSONALITY_LABELS: Record<Personality, string> = {
+  skeptical: "Skeptical",
+  rushed: "Rushed",
+  friendly_unsure: "Friendly but unsure",
+};
+
+const DIFFICULTY_LABELS: Record<Difficulty, string> = {
+  easy: "Easy — softer pushback",
+  hard: "Hard — tougher pushback",
+};
+
+function SelectChevron() {
+  return (
+    <span className="ps-select-chevron" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </span>
+  );
+}
 
 export function ScenarioSetup() {
   const router = useRouter();
@@ -57,114 +75,120 @@ export function ScenarioSetup() {
       });
       router.push(`/call/${res.sessionId}?ws=${encodeURIComponent(res.wsPath)}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to start");
+      setError(e instanceof Error ? e.message : "Couldn’t start the call. Try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <section style={{ display: "grid", gap: 18, maxWidth: 560 }}>
-      <div>
-        <h1 style={{ fontSize: 42, margin: "0 0 8px", letterSpacing: "-0.05em", fontWeight: 500 }}>
-          Practice call
-        </h1>
-        <p style={{ color: "var(--color-secondary)", margin: 0 }}>
-          Configure a prospect in seconds. Coach stays silent to the prospect.
-        </p>
+    <section className="ps-hero" aria-label="Practice call setup">
+      <p className="ps-kicker">Sales practice</p>
+      <h1>Practice a call</h1>
+      <p className="ps-lede">Talk to an AI prospect. Set who they are and what they push back on.</p>
+
+      <div className="ps-stack">
+        <label className="ps-field">
+          What you’re selling
+          <span className="ps-select-wrap">
+            <select
+              className="ps-select"
+              value={product}
+              onChange={(e) => setProduct(e.target.value as Product)}
+            >
+              {SCENARIO_PRESETS.products.map((p) => (
+                <option key={p} value={p}>
+                  {PRODUCT_LABELS[p]}
+                </option>
+              ))}
+            </select>
+            <SelectChevron />
+          </span>
+        </label>
+
+        <label className="ps-field">
+          How the prospect sounds
+          <span className="ps-select-wrap">
+            <select
+              className="ps-select"
+              value={personality}
+              onChange={(e) => setPersonality(e.target.value as Personality)}
+            >
+              {SCENARIO_PRESETS.personalities.map((p) => (
+                <option key={p} value={p}>
+                  {PERSONALITY_LABELS[p]}
+                </option>
+              ))}
+            </select>
+            <SelectChevron />
+          </span>
+        </label>
+
+        <label className="ps-field">
+          How hard they push
+          <span className="ps-select-wrap">
+            <select
+              className="ps-select"
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value as Difficulty)}
+            >
+              {SCENARIO_PRESETS.difficulties.map((d) => (
+                <option key={d} value={d}>
+                  {DIFFICULTY_LABELS[d]}
+                </option>
+              ))}
+            </select>
+            <SelectChevron />
+          </span>
+        </label>
+
+        <div className="ps-obj">
+          <div className="ps-obj-head">
+            <strong>Pushbacks to practice</strong>
+            <p className="ps-help">Lines the prospect will raise. Choose at least one.</p>
+          </div>
+          {SCENARIO_PRESETS.objections.map((o) => (
+            <label key={o.id} className="ps-check">
+              <input
+                type="checkbox"
+                checked={objectionIds.includes(o.id)}
+                onChange={(e) => {
+                  setObjectionIds((prev) =>
+                    e.target.checked ? [...prev, o.id] : prev.filter((id) => id !== o.id),
+                  );
+                }}
+              />
+              {o.label}
+            </label>
+          ))}
+        </div>
+
+        <label className="ps-check">
+          <input
+            type="checkbox"
+            checked={coachEnabled}
+            onChange={(e) => setCoachEnabled(e.target.checked)}
+          />
+          Show coach tips (only you see them)
+        </label>
+
+        {!micOk && (
+          <p className="ps-error">Allow microphone access, then reload this page to start a call.</p>
+        )}
+        {error && <p className="ps-error">{error}</p>}
       </div>
 
-      <label>
-        Product
-        <select style={fieldStyle} value={product} onChange={(e) => setProduct(e.target.value as Product)}>
-          {SCENARIO_PRESETS.products.map((p) => (
-            <option key={p} value={p}>
-              {p.replace("_", " ")}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label>
-        Personality
-        <select
-          style={fieldStyle}
-          value={personality}
-          onChange={(e) => setPersonality(e.target.value as Personality)}
+      <div className="ps-cta-wrap">
+        <button
+          type="button"
+          className="ps-cta"
+          disabled={!micOk || loading || objectionIds.length === 0}
+          onClick={onStart}
         >
-          {SCENARIO_PRESETS.personalities.map((p) => (
-            <option key={p} value={p}>
-              {p.replace("_", " ")}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label>
-        Difficulty
-        <select
-          style={fieldStyle}
-          value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-        >
-          {SCENARIO_PRESETS.difficulties.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <fieldset style={{ border: "1px solid var(--border-subtle)", borderRadius: 12, padding: 16 }}>
-        <legend>Objections</legend>
-        {SCENARIO_PRESETS.objections.map((o) => (
-          <label key={o.id} style={{ display: "block", marginBottom: 8 }}>
-            <input
-              type="checkbox"
-              checked={objectionIds.includes(o.id)}
-              onChange={(e) => {
-                setObjectionIds((prev) =>
-                  e.target.checked ? [...prev, o.id] : prev.filter((id) => id !== o.id),
-                );
-              }}
-            />{" "}
-            {o.label}
-          </label>
-        ))}
-      </fieldset>
-
-      <label>
-        <input
-          type="checkbox"
-          checked={coachEnabled}
-          onChange={(e) => setCoachEnabled(e.target.checked)}
-        />{" "}
-        Live coach on
-      </label>
-
-      {!micOk && (
-        <p style={{ color: "var(--color-error)" }}>
-          Microphone permission is required. Allow mic access, then reload.
-        </p>
-      )}
-      {error && <p style={{ color: "var(--color-error)" }}>{error}</p>}
-
-      <button
-        disabled={!micOk || loading || objectionIds.length === 0}
-        onClick={onStart}
-        style={{
-          background: "var(--color-primary)",
-          color: "var(--color-neutral)",
-          border: 0,
-          borderRadius: "var(--radius-md)",
-          height: 62,
-          padding: "13px 24px",
-          fontWeight: 600,
-          opacity: !micOk || loading ? 0.5 : 1,
-        }}
-      >
-        {loading ? "Starting…" : "Start practice call"}
-      </button>
+          {loading ? "Starting…" : "Start practice call"}
+        </button>
+        <p className="ps-meta">Needs your mic · open demo</p>
+      </div>
     </section>
   );
 }

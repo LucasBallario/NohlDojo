@@ -1,0 +1,243 @@
+.ps-hero {
+  box-sizing: border-box;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  padding: 16px 24px 20px;
+  max-width: 560px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.ps-hero .ps-kicker {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-tertiary);
+}
+
+.ps-hero h1 {
+  margin: 0;
+  font-size: 29px;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  line-height: 1.1;
+  text-wrap: balance;
+  color: var(--color-primary);
+}
+
+.ps-hero .ps-lede {
+  margin: 0 0 4px;
+  color: var(--color-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 48ch;
+}
+
+.ps-hero .ps-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.ps-hero label.ps-field {
+  display: grid;
+  gap: 4px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-secondary);
+}
+
+.ps-hero .ps-select-wrap {
+  position: relative;
+}
+
+.ps-hero select.ps-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface);
+  padding: 8px 44px 8px 14px;
+  font-family: Manrope, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition:
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ps-hero select.ps-select:hover {
+  border-color: var(--border-strong);
+  background-color: color-mix(in srgb, var(--color-surface) 88%, var(--color-tertiary));
+}
+
+.ps-hero select.ps-select:focus {
+  border-color: color-mix(in srgb, var(--color-tertiary) 55%, var(--border-strong));
+  outline: 2px solid color-mix(in srgb, var(--color-tertiary) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.ps-hero .ps-select-chevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-neutral) 70%, transparent);
+  border: 1px solid var(--border-subtle);
+  color: var(--color-secondary);
+  pointer-events: none;
+}
+
+.ps-hero .ps-select-chevron svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.ps-hero .ps-obj {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.ps-hero .ps-obj-head {
+  display: grid;
+  gap: 2px;
+}
+
+.ps-hero .ps-obj-head strong {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-secondary);
+}
+
+.ps-hero .ps-help {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-secondary) 82%, var(--color-neutral));
+  max-width: 48ch;
+}
+
+.ps-hero .ps-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-on-surface);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ps-hero .ps-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--color-neutral);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition:
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ps-hero .ps-check input[type="checkbox"]:hover {
+  border-color: color-mix(in srgb, var(--color-tertiary) 45%, var(--border-strong));
+  background: color-mix(in srgb, var(--color-neutral) 85%, var(--color-tertiary));
+}
+
+.ps-hero .ps-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-tertiary) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.ps-hero .ps-check input[type="checkbox"]:checked {
+  border-color: color-mix(in srgb, var(--color-tertiary) 70%, #7dffb0);
+  background-color: var(--color-tertiary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.4 11.1L12.5 4.8' stroke='%23f2f6f0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 10px 10px;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+
+.ps-hero .ps-obj .ps-check {
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border-radius: 6px;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ps-hero .ps-obj .ps-check:hover {
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+}
+
+.ps-hero .ps-cta-wrap {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ps-hero .ps-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  background: var(--color-primary);
+  color: var(--color-neutral);
+  border: 0;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.ps-hero .ps-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ps-hero .ps-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-secondary);
+}
+
+.ps-hero .ps-error {
+  color: var(--color-error);
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-hero select.ps-select,
+  .ps-hero .ps-check input[type="checkbox"],
+  .ps-hero .ps-obj .ps-check {
+    transition: none;
+  }
+}

@@ -21,8 +21,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           borderBottom: "1px solid var(--border-subtle)",
         }}
       >
-        <Link href="/practice" style={{ fontWeight: 600, letterSpacing: "-0.04em", fontSize: 22 }}>
-          Nohl Dojo
+        <Link
+          href="/practice"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 12,
+            textDecoration: "none",
+            color: "inherit",
+          }}
+        >
+          <img
+            src="/nohl-lockup-horizontal-white.svg"
+            alt="Nohl"
+            width={132}
+            height={40}
+            style={{ display: "block", height: 28, width: "auto" }}
+          />
+          <span
+            style={{
+              fontWeight: 600,
+              letterSpacing: "-0.04em",
+              fontSize: 18,
+              color: "var(--color-secondary)",
+            }}
+          >
+            Sales Training
+          </span>
         </Link>
         <nav style={{ display: "flex", gap: 18, fontFamily: "Inter, system-ui, sans-serif", fontSize: 14 }}>
           {nav.map((item) => (
