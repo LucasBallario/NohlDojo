@@ -1,62 +1,65 @@
-# Nohl Dojo
+# Nohl Sales Training
 
-Voice sales-call practice for new life insurance reps — the step between a knowledge base and a first live call with Nohl.
+Unofficial demo I built for a Nohl job application. Not an official Nohl product.
 
-A rep practices against an AI prospect over realtime voice while a **silent coach** (visible only to the rep) suggests how to handle objections. After the call: scorecard, history, manager summary, and coach evals.
+It's a voice practice tool for new life-insurance reps. You set up an AI prospect, talk to them on a live call, and a silent coach gives you tips on screen (the prospect never hears that). When the call ends you get a scorecard. There's also history, a simple manager view, and coach evals.
 
-> This coach is a **stand-in** that approximates Nohl’s “silent to the prospect” live coaching. The architecture keeps coach output on a separate bus so Nohl’s real coach can replace `CoachAgent` later.
+Live: https://nohl-sales-practice.vercel.app  
+Realtime API: Railway (WebSocket + session server)
 
-## Stack
+## How it works
 
-- `packages/shared` — protocol + scenario types
-- `apps/realtime` — Node HTTP + WebSocket dual-agent pipeline (STT → Prospect LLM → TTS; Coach → UI only)
-- `apps/web` — Next.js App Router UI (Nohl Dark tokens)
+Two agents share the call, but on purpose they don't share everything:
 
-## Quick start
+- **Prospect** — hears you, answers with voice (STT → LLM → TTS)
+- **Coach** — only writes tips to the UI after the prospect finishes a turn
+
+That separation is the main design choice. Coach text never goes into the prospect prompt or the outbound audio.
+
+## Run locally
 
 ```bash
 pnpm install
 cp .env.example .env
+```
 
-# terminal 1 — realtime (MOCK_PROVIDERS=1 uses deterministic fakes)
-MOCK_PROVIDERS=1 pnpm --filter @nohl-dojo/realtime start
+Terminal 1:
 
-# terminal 2 — web
+```bash
+pnpm --filter @nohl-dojo/realtime start
+```
+
+Terminal 2:
+
+```bash
 pnpm --filter @nohl-dojo/web dev
 ```
 
 Open http://localhost:3000/practice
 
-### Postgres (optional for now)
+For mock mode (no API keys), set `MOCK_PROVIDERS=1` in `.env`.  
+For real voice, put `OPENAI_API_KEY` and `DEEPGRAM_API_KEY` and keep `MOCK_PROVIDERS=0`.
 
-Realtime currently keeps live sessions in memory. Schema + seed are ready:
+## Repo layout
 
-```bash
-docker run --name nohl-dojo-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=nohl_dojo -p 5432:5432 -d postgres:16
-pnpm --filter @nohl-dojo/realtime db:push
-pnpm --filter @nohl-dojo/realtime db:seed
-```
+- `apps/web` — Next.js UI
+- `apps/realtime` — Node HTTP + WebSocket server
+- `packages/shared` — shared types / scenario config
 
-## Demo path
+## Deploy
 
-1. Configure a hard prospect in ≤10s on `/practice`
-2. Run a live call — coach suggestions appear after prospect turns
-3. End call → scorecard with key moments
-4. Browse `/history`, `/manager`, `/evals`
+- Web → Vercel
+- Realtime → Railway (needs a long-running process for WebSockets; Vercel alone isn't enough)
 
-## Architecture invariant
+Set on Vercel:
 
-Coach events never enter the prospect prompt, TTS, or outbound audio. Covered by bus isolation tests in `apps/realtime/src/bus.test.ts`.
+- `NEXT_PUBLIC_API_URL`
+- `NEXT_PUBLIC_REALTIME_URL` (`wss://...`)
 
-## Latency (mock path, local)
+Set on Railway:
 
-| Stage | Typical |
-|---|---|
-| stt_done → llm_first_token | &lt;50ms (mock) |
-| llm_first_token → tts_first_audio | &lt;50ms (mock) |
-| Full turn (mock) | &lt;100ms |
-
-With live Deepgram/OpenAI keys, set `MOCK_PROVIDERS=0` and fill `.env` — providers are interface-swappable.
+- `OPENAI_API_KEY`, `DEEPGRAM_API_KEY`, `MOCK_PROVIDERS=0`
+- `WEB_ORIGIN` = your Vercel URL (no trailing slash)
 
 ## Tests
 
@@ -64,6 +67,6 @@ With live Deepgram/OpenAI keys, set `MOCK_PROVIDERS=0` and fill `.env` — provi
 pnpm test
 ```
 
-## Application note
+## Note
 
-Built as a showcase for Nohl’s AI-First Software Engineer role: realtime voice into LLMs, systems-over-feelings evals, and a product wedge on the hire → ramp journey.
+Sessions are still in memory on the realtime server. Restarting Railway drops live sessions. Postgres schema/seed exists but isn't required for the demo path.
